@@ -97,7 +97,11 @@ begin
   try
     Locator := CreateOleObject('WbemScripting.SWbemLocator');
     Service := Locator.ConnectServer('.', 'root\CIMV2');
-    Found := Service.ExecQuery('SELECT Name FROM Win32_Process WHERE Name LIKE ''Wow%.exe''');
+    { Match the game's own executables exactly. A pattern such as Wow%.exe also matches
+      this setup (WoW-AddOns-Setup.exe), so the wizard would always think WoW is open. }
+    Found := Service.ExecQuery('SELECT Name FROM Win32_Process WHERE Name = ''Wow.exe'' OR ' +
+      'Name = ''WowClassic.exe'' OR Name = ''WowClassicT.exe'' OR Name = ''WowClassicB.exe'' OR ' +
+      'Name = ''WowForever.exe'' OR Name = ''WowT.exe'' OR Name = ''WowB.exe''');
     Result := Found.Count > 0;
   except
     Result := False;
